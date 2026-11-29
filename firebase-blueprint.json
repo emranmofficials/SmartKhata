@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "Shop": {
+      "title": "Shop",
+      "description": "Single-user shop profile and accounting base configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the shop owner." },
+        "name": { "type": "string", "description": "Shop display name." },
+        "ownerName": { "type": "string", "description": "Owner full name." },
+        "phone": { "type": "string", "description": "Optional owner/shop phone number." },
+        "address": { "type": "string", "description": "Optional shop street address." },
+        "category": { "type": "string", "description": "Business segment category." },
+        "currencyCode": { "type": "string", "description": "ISO 4217 base currency code (e.g., BDT, USD)." },
+        "openingCashBalance": { "type": "number", "description": "Initial opening cash balance." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "name", "ownerName", "category", "currencyCode", "openingCashBalance", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Inventory product with weighted average purchase cost and stock alert level.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "name": { "type": "string" },
+        "sku": { "type": "string" },
+        "barcode": { "type": "string" },
+        "category": { "type": "string" },
+        "unit": { "type": "string" },
+        "purchasePrice": { "type": "number" },
+        "sellingPrice": { "type": "number" },
+        "currentStock": { "type": "number" },
+        "minStockAlert": { "type": "number" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "name", "category", "unit", "purchasePrice", "sellingPrice", "currentStock", "minStockAlert", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer ledger profile with receivable/advance tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "openingBalance": { "type": "number" },
+        "totalPurchase": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "currentDue": { "type": "number" },
+        "lastTransactionMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "name", "openingBalance", "totalPurchase", "totalPaid", "currentDue", "lastTransactionMillis", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Supplier ledger profile with payable/advance tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "openingBalance": { "type": "number" },
+        "totalPurchase": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "currentPayable": { "type": "number" },
+        "lastTransactionMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "name", "openingBalance", "totalPurchase", "totalPaid", "currentPayable", "lastTransactionMillis", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Sales transaction record with COGS, discount, partial payment, and reversal status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "transactionNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "additionalCharge": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "totalCogs": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "BANK", "MOBILE_WALLET", "DUE"] },
+        "paymentAccount": { "type": "string", "enum": ["CASH", "BANK", "MOBILE"] },
+        "status": { "type": "string", "enum": ["COMPLETED", "CANCELLED"] },
+        "itemsSummary": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "note": { "type": "string" },
+        "transactionDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "transactionNumber", "customerName", "subtotal", "discount", "additionalCharge", "totalAmount", "totalCogs", "paidAmount", "dueAmount", "paymentMethod", "paymentAccount", "status", "itemsSummary", "itemCount", "transactionDateMillis", "createdAt", "updatedAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Supplier purchase record with paid/due tracking and return status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "transactionNumber": { "type": "string" },
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "dueAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "BANK", "MOBILE_WALLET", "DUE"] },
+        "paymentAccount": { "type": "string", "enum": ["CASH", "BANK", "MOBILE"] },
+        "status": { "type": "string", "enum": ["COMPLETED", "RETURNED"] },
+        "itemsSummary": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "note": { "type": "string" },
+        "transactionDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "transactionNumber", "supplierName", "totalAmount", "paidAmount", "dueAmount", "paymentMethod", "paymentAccount", "status", "itemsSummary", "itemCount", "transactionDateMillis", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operating expense record deducted from net profit and cash account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "transactionNumber": { "type": "string" },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentAccount": { "type": "string", "enum": ["CASH", "BANK", "MOBILE"] },
+        "note": { "type": "string" },
+        "transactionDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "transactionNumber", "category", "title", "amount", "paymentAccount", "transactionDateMillis", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Customer due collection or supplier payable payment record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "transactionNumber": { "type": "string" },
+        "partyType": { "type": "string", "enum": ["CUSTOMER", "SUPPLIER"] },
+        "partyId": { "type": "string" },
+        "partyName": { "type": "string" },
+        "direction": { "type": "string", "enum": ["RECEIVE", "PAY"] },
+        "amount": { "type": "number" },
+        "paymentAccount": { "type": "string", "enum": ["CASH", "BANK", "MOBILE"] },
+        "note": { "type": "string" },
+        "transactionDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "transactionNumber", "partyType", "partyId", "partyName", "direction", "amount", "paymentAccount", "transactionDateMillis", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Audit trail of every inventory quantity change.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "movementType": { "type": "string", "enum": ["SALE", "PURCHASE", "SALE_CANCEL", "PURCHASE_RETURN", "ADJUSTMENT_IN", "ADJUSTMENT_OUT", "OPENING"] },
+        "quantityDelta": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "resultingStock": { "type": "number" },
+        "reason": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "createdAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "productId", "productName", "movementType", "quantityDelta", "unitCost", "resultingStock", "reason", "createdAtMillis", "createdAt", "updatedAt"]
+    },
+    "CashTransaction": {
+      "title": "CashTransaction",
+      "description": "Cash, bank, and mobile wallet cashflow ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopId": { "type": "string" },
+        "accountType": { "type": "string", "enum": ["CASH", "BANK", "MOBILE"] },
+        "direction": { "type": "string", "enum": ["IN", "OUT"] },
+        "category": { "type": "string", "enum": ["OPENING_BALANCE", "SALE", "CUSTOMER_PAYMENT", "PURCHASE", "SUPPLIER_PAYMENT", "EXPENSE", "OWNER_CAPITAL", "OWNER_WITHDRAWAL", "SALE_CANCEL", "PURCHASE_RETURN", "ADJUSTMENT"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "transactionDateMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shopId", "accountType", "direction", "category", "amount", "description", "transactionDateMillis", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/shops/{shopId}": {
+      "schema": { "$ref": "#/entities/Shop" },
+      "description": "User's shop profile documents."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "User's inventory product documents."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "User's customer ledger documents."
+    },
+    "/users/{userId}/suppliers/{supplierId}": {
+      "schema": { "$ref": "#/entities/Supplier" },
+      "description": "User's supplier ledger documents."
+    },
+    "/users/{userId}/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "User's sales transaction documents."
+    },
+    "/users/{userId}/purchases/{purchaseId}": {
+      "schema": { "$ref": "#/entities/Purchase" },
+      "description": "User's purchase transaction documents."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "User's operating expense documents."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "User's customer/supplier payment documents."
+    },
+    "/users/{userId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "User's inventory stock movement audit log."
+    },
+    "/users/{userId}/cash_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/CashTransaction" },
+      "description": "User's cash, bank, and mobile financial account ledger."
+    }
+  }
+}

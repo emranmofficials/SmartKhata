@@ -1,0 +1,6 @@
+{
+  "name": "SmartKhata",
+  "description": "Offline-first small business accounting, sales, inventory, and digital khata ledger app with cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
