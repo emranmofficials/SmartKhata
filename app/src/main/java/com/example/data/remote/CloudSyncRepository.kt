@@ -59,7 +59,7 @@ class CloudSyncRepository(
     private val preferencesRepository: PreferencesRepository,
     private val appContext: Context,
     private val auth: FirebaseAuth = Firebase.auth
-) {
+) : CloudSync {
     constructor(
         context: Context,
         database: SmartKhataDatabase,
@@ -75,10 +75,10 @@ class CloudSyncRepository(
 
     private val syncMutex = Mutex()
     private val _syncStatus = MutableStateFlow(CloudSyncStatus.SYNCED)
-    val syncStatus: StateFlow<CloudSyncStatus> = _syncStatus.asStateFlow()
+    override val syncStatus: StateFlow<CloudSyncStatus> = _syncStatus.asStateFlow()
 
     private val _lastSyncError = MutableStateFlow<String?>(null)
-    val lastSyncError: StateFlow<String?> = _lastSyncError.asStateFlow()
+    override val lastSyncError: StateFlow<String?> = _lastSyncError.asStateFlow()
 
     private fun requireAuthenticatedUid(expectedUserId: String): String {
         val currentUid = auth.currentUser?.uid
@@ -95,7 +95,7 @@ class CloudSyncRepository(
         return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
-    fun observeConnectivity(): Flow<Boolean> = callbackFlow {
+    override fun observeConnectivity(): Flow<Boolean> = callbackFlow {
         val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (cm == null) {
             trySend(true)
@@ -128,7 +128,7 @@ class CloudSyncRepository(
         }
     }
 
-    suspend fun flushPendingQueue(userId: String): Result<Int> = syncMutex.withLock {
+    override suspend fun flushPendingQueue(userId: String): Result<Int> = syncMutex.withLock {
         if (!isOnline()) {
             _syncStatus.value = CloudSyncStatus.OFFLINE
             return Result.success(0)
@@ -292,7 +292,7 @@ class CloudSyncRepository(
     /**
      * Pulls all cloud records from Firestore into Room while preserving any local unsynced pending writes.
      */
-    suspend fun restoreFromCloud(userId: String): Result<Int> = syncMutex.withLock {
+    override suspend fun restoreFromCloud(userId: String): Result<Int> = syncMutex.withLock {
         if (!isOnline()) {
             _syncStatus.value = CloudSyncStatus.OFFLINE
             return Result.failure(IllegalStateException("Device is offline"))
@@ -607,7 +607,7 @@ class CloudSyncRepository(
         }
     }
 
-    fun setOfflineStatus() {
+    override fun setOfflineStatus() {
         _syncStatus.value = CloudSyncStatus.OFFLINE
     }
 }

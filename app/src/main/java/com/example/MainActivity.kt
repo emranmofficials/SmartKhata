@@ -61,12 +61,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.auth.authStateFlow
-import com.example.auth.signOutUser
+import com.example.BuildConfig
+import com.example.auth.AppAuth
 import com.example.data.local.AppPreferences
 import com.example.data.local.PreferencesRepository
 import com.example.data.local.SmartKhataDatabase
+import com.example.data.remote.CloudSync
 import com.example.data.remote.CloudSyncRepository
+import com.example.data.remote.OfflineCloudSync
 import com.example.data.repository.SmartKhataRepository
 import com.example.localization.AppLanguage
 import com.example.localization.BanglaStrings
@@ -88,8 +90,6 @@ import com.example.ui.theme.LocalFinanceColors
 import com.example.ui.theme.SmartKhataTheme
 import com.example.ui.viewmodel.AlertType
 import com.example.ui.viewmodel.SmartKhataViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -119,7 +119,7 @@ fun SmartKhataRoot() {
     val scope = rememberCoroutineScope()
     val prefsRepo = remember { PreferencesRepository(context.applicationContext) }
     val preferences by prefsRepo.preferencesFlow.collectAsStateWithLifecycle(initialValue = AppPreferences())
-    val currentUser by Firebase.auth.authStateFlow().collectAsStateWithLifecycle(initialValue = Firebase.auth.currentUser)
+    val currentUser by AppAuth.userFlow().collectAsStateWithLifecycle(initialValue = AppAuth.currentUser())
 
     val appStrings = if (preferences.language == AppLanguage.BANGLA) BanglaStrings else EnglishStrings
 
@@ -168,7 +168,11 @@ private fun AuthenticatedSmartKhataApp(
                 val app = checkNotNull(this[APPLICATION_KEY])
                 val db = SmartKhataDatabase.getInstance(app)
                 val prefs = PreferencesRepository(app)
-                val cloudSync = CloudSyncRepository(app, db, prefs)
+                val cloudSync: CloudSync = if (BuildConfig.FIREBASE_CONFIGURED) {
+                    CloudSyncRepository(app, db, prefs)
+                } else {
+                    OfflineCloudSync
+                }
                 val repo = SmartKhataRepository(db, cloudSync)
                 SmartKhataViewModel(repo, prefs, currentUserId)
             }
@@ -250,7 +254,7 @@ private fun AuthenticatedSmartKhataApp(
                 onSyncNow = { viewModel.triggerManualSync() },
                 onRestoreCloud = { viewModel.restoreFromCloud() },
                 onSignOut = {
-                    signOutUser(
+                    AppAuth.signOut(
                         credentialManager = credentialManager,
                         scope = scope,
                         onSignOutComplete = { overlayScreen = OverlayScreen.NONE }

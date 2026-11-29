@@ -16,7 +16,7 @@ import com.example.data.local.StockMovementEntity
 import com.example.data.local.SupplierEntity
 import com.example.data.local.SyncQueueEntity
 import com.example.data.local.SyncStatusValue
-import com.example.data.remote.CloudSyncRepository
+import com.example.data.remote.CloudSync
 import com.example.data.remote.CloudSyncStatus
 import com.example.data.remote.SyncEntityTypes
 import com.example.domain.AccountingEngine
@@ -42,7 +42,7 @@ data class PurchaseCartLine(
  */
 class SmartKhataRepository(
     private val database: SmartKhataDatabase,
-    private val cloudSyncRepository: CloudSyncRepository
+    private val cloudSyncRepository: CloudSync
 ) {
     val syncStatus: StateFlow<CloudSyncStatus> = cloudSyncRepository.syncStatus
     val lastSyncError: StateFlow<String?> = cloudSyncRepository.lastSyncError

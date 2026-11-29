@@ -8,7 +8,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.example.R
+import com.example.BuildConfig
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -28,6 +28,25 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 private const val AUTH_TAG = "Auth"
+
+/**
+ * Returns the Google web client id when Firebase/Google Sign-In is configured.
+ *
+ * The Google Services plugin generates R.string.default_web_client_id from google-services.json.
+ * That resource does not exist in builds without the file, so it is looked up at runtime instead
+ * of being referenced at compile time. An injected BuildConfig value is used as a fallback.
+ */
+internal fun Context.googleWebClientId(): String? {
+    val generatedId = resources.getIdentifier("default_web_client_id", "string", packageName)
+    val fromGoogleServices = if (generatedId == 0) {
+        null
+    } else {
+        runCatching { getString(generatedId) }.getOrNull()
+    }
+    return listOf(fromGoogleServices, BuildConfig.GOOGLE_WEB_CLIENT_ID)
+        .firstOrNull { !it.isNullOrBlank() }
+        ?.trim()
+}
 
 fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
     val listener = FirebaseAuth.AuthStateListener { auth ->
@@ -51,9 +70,8 @@ fun attemptAutoSignIn(
         onAuthSuccess()
         return
     }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = context.googleWebClientId()
+    if (clientId == null) {
         onUnauthenticated()
         return
     }
@@ -92,9 +110,8 @@ fun onGoogleSignInClicked(
     scope: CoroutineScope,
     onAuthCancelled: () -> Unit = {}
 ) {
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
+    val clientId = context.googleWebClientId()
+    if (clientId == null) {
         onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
         return
     }

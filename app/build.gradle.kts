@@ -17,9 +17,18 @@ android {
     minSdk = 24
     targetSdk = 36
     versionCode = 1
-    versionName = "1.0"
+    versionName = "1.0.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+    // Google Sign-In needs a web client id. The Google Services plugin normally generates
+    // R.string.default_web_client_id from google-services.json; when that file is absent we
+    // fall back to an injected value so the app still compiles and runs offline.
+    val googleWebClientId = (System.getenv("GOOGLE_WEB_CLIENT_ID")
+      ?: providers.gradleProperty("GOOGLE_WEB_CLIENT_ID").orNull
+      ?: "").replace("\\", "\\\\").replace("\"", "\\\"")
+    buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
+    buildConfigField("Boolean", "FIREBASE_CONFIGURED", file("google-services.json").exists().toString())
   }
 
   // Do not remove or modify these signingConfigs. They are necessary for building, installing,
